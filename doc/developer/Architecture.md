@@ -66,6 +66,15 @@ This page is intended for:
 
 ## Subsystem responsibilities
 
+### ScoutR
+
+**Responsibility:** Execute R in isolated Rscript subprocesses.
+
+ScoutR is independent of ScoutPython. Its optional TSV and model adapters
+use scout-gear; the packaged R helpers use base R. See
+[ScoutR Internals](ScoutRInternals.md) for the execution contract, data
+exchange and migration from rbbt-util.
+
 ### ScoutPython
 
 **Responsibility:** Execute Python code from Ruby.

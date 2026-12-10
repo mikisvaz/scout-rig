@@ -1,8 +1,9 @@
 # Scout-Rig Documentation
 
-Scout-rig bridges the Ruby Scout framework with Python. It lets you run
+Scout-rig bridges the Ruby Scout framework with Python and R. It lets you run
 Python code from Ruby, define Scout workflow tasks backed by Python
-functions, and drive Scout workflows from Python.
+functions, and drive Scout workflows from Python. The optional ScoutR
+bridge executes R scripts, exchanges TSV data and persists models and plots.
 
 This documentation is organized into three layers, depending on what
 you're trying to do:
@@ -17,6 +18,8 @@ The user docs are concept-oriented guides that teach you how to use
 scout-rig to solve problems. They are organized around tasks, not classes.
 
 **Start here:**
+- [Running R from Ruby](user/RunningRFromRuby.md) — Run R scripts, exchange
+  tables, plot and fit models from ordinary Ruby tasks.
 - [Running Python from Ruby](user/RunningPythonFromRuby.md) — Execute Python
   code from Ruby with different execution modes.
 - [Passing Data to Python](user/PassingDataToPython.md) — Convert Ruby data

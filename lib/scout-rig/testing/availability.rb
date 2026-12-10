@@ -7,9 +7,7 @@
 # interpreter knowledge layered on top. This file adds only that knowledge:
 #
 #   python? / python_modules? / python_modules_reason
-#   rscript? / r_packages? / r_packages_reason  (reference probes only; no
-#                                                scout-rig R runtime is
-#                                                implied or validated)
+#   rscript? / r_packages? / r_packages_reason  (ScoutR subprocess prerequisites)
 #   embedded_python / subprocess_python / python_routes_divergence_reason
 #   reset!
 #
@@ -182,7 +180,7 @@ module ScoutRig
         end
       end
 
-      # --- R interpreter and package probes (reference code) -------------------
+      # --- R interpreter and package probes (subprocess) -------------------
       #
       # scout-rig has no R execution runtime. These probes report whether an
       # R installation is usable from a test (Rscript runs, packages load);

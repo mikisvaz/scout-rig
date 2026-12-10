@@ -1,10 +1,10 @@
 # scout-rig
 
-scout-rig provides the language interop “rigging” for the Scout ecosystem. It currently focuses on Python: executing Python from Ruby, round‑tripping data (TSV ↔ pandas), and running Scout Workflows from Python code. It builds on the low-level/core packages:
+scout-rig provides the language interop “rigging” for the Scout ecosystem. It supports Python (including Python-backed workflow tasks) and an optional, process-isolated R bridge. It builds on the low-level/core packages:
 
 - scout-essentials — low level utilities (Annotation, CMD, ConcurrentStream, IndiferentHash, Log, Open, Path, Persist, TmpFile)
 - scout-gear — data and workflow primitives (TSV, Workflow, KnowledgeBase, Association, Entity, WorkQueue, Semaphore)
-- scout-rig — interop with other languages (currently Python)
+- scout-rig — interop with other languages (Python and R)
 - scout-camp — remote servers, cloud deployments, web interfaces, cross-site operations
 - scout-ai — model training and agentic tools
 
@@ -14,7 +14,9 @@ For broader background and many real workflow examples, see Rbbt (the bioinforma
 - https://github.com/mikisvaz/rbbt
 - https://github.com/Rbbt-Workflows
 
-This README focuses on the Python bridge in scout-rig (ScoutPython). See
+For the R bridge, see [Running R from Ruby](doc/user/RunningRFromRuby.md)
+(`require 'scout/r'`, with optional TSV, model and plotting adapters).
+This README otherwise focuses on ScoutPython. See
 [doc/StartHere.md](doc/StartHere.md) for the full reference material: user
 guides in doc/user/, internals in doc/developer/, and investigation notes in
 research/.
