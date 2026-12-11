@@ -212,6 +212,49 @@ end
 Wraps `run` with Scout's log trapping, capturing Python stdout/stderr into
 the Scout logging system.
 
+## The warm process bridge
+
+Everything above runs Python inside the Ruby process, which bounds what can be
+done about a call that never returns:
+
+- PyCall holds the Ruby GVL for the duration of a Python call. It releases it
+  only inside `PyCall.without_gvl` (`pycall.c:98-121`), which `run` and
+  `run_simple` never use, so no other Ruby thread — including a `Timeout`
+  implementation — can run while Python is blocked.
+- `Thread#kill` cannot be used to recover. PyCall registers
+  `PyErr_SetInterrupt` as its unblock function, so Ruby believes the call is
+  interruptible and unwinds C frames that Python is still using; the result is
+  a `SIGSEGV` (reproduced on 3.2.1/pycall 1.5.2 and 3.5.0-preview1/pycall
+  1.5.3).
+- Python is bound to the thread that initialised it. A `run` from any other
+  Ruby thread aborts the process, so a caller cannot move the work to a
+  disposable thread either. `MUTEX` serialises calls but does not pin them.
+- There is no `Py_Finalize` path and CPython does not support re-initialisation,
+  so an interpreter that is wedged inside a C frame cannot be reset in place.
+
+`ScoutPython::WarmProcess` (`lib/scout/python/warm_process.rb`) is the
+consequence: a long-lived child interpreter, a length-prefixed JSON protocol on
+two pipes, a per-request deadline, and `SIGKILL` of the child's process group as
+the recovery mechanism. It is deliberately independent of PyCall — it never
+imports it — so a process that only uses `warm_call`/`warm_script` does not
+initialise the embedded interpreter.
+
+Two details are load-bearing:
+
+- **Environment isolation.** `Process.spawn` merges an env hash onto the
+  inherited environment, and after any `ScoutPython.run` the Ruby process
+  carries the embedded interpreter's `PYTHONHOME` (`/usr:/usr` on the reference
+  machine). A differently built child that inherits it loads another version's
+  standard library and dies with `No module named '_struct'`, so `build_env`
+  sets `PYTHONHOME`, `PYTHONSTARTUP` and `PYTHONPATH` explicitly (`nil` means
+  unset) before applying the caller's `env:`.
+- **Serialisation.** Requests are frame-sized and matched by id, and one
+  request is in flight at a time, held under `@request_mutex`; a fork gives the
+  child its own interpreter (`@owner_pid`) rather than a shared pipe.
+
+User-facing contract, value conversions and caveats:
+[Warm Python process](../user/WarmPythonProcess.md).
+
 ## Initialization and shutdown
 
 ### init_scout

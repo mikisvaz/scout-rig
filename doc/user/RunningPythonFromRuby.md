@@ -39,6 +39,7 @@ ScoutPython provides a progression of execution modes:
 | `run_direct` | Lowest | None | Quick one-liners, no synchronization |
 | `run_threaded` | High | Dedicated thread | Background work — but see the threading caveats in *Common mistakes* before choosing it |
 | `run_log` | Medium | Synchronized | When you need to capture Python output |
+| `warm_call` / `warm_script` | Low (0.1 ms round-trip) | Separate long-lived interpreter | Repeated work that must not be able to hang — see [Warm Python process](WarmPythonProcess.md) |
 
 ### Imports
 
@@ -122,6 +123,26 @@ end
 
 Use `run_log` when you want Python's output routed to Scout's logging
 system instead of going to the terminal directly.
+
+### Repeated work that must not hang: `warm_call` / `warm_script`
+
+All of the modes above run Python inside the Ruby process. PyCall holds the
+Ruby GVL while it does, so a Python or native call that never returns freezes
+every thread in the process and no `Timeout` can rescue it. When a code path
+repeats many times and must stay interruptible, use the warm bridge instead:
+
+```ruby
+ScoutPython.warm_call('scout_finance.historical', ['MSFT'], '2024-01-01', '2024-01-31')
+ScoutPython.warm_script('result = df.describe()', df: tsv, _timeout: 30)
+```
+
+It keeps one interpreter alive in a child process (~0.1 ms per call, versus
+~500–1000 ms to start one) and gives every call a deadline; an interpreter that
+stops answering is killed and replaced, and the caller gets a retryable
+`ScoutPython::WarmProcess::Timeout` instead of a frozen process. Values cross as
+JSON, with `TSV` mapped to `pandas.DataFrame` in both directions. See
+[Warm Python process](WarmPythonProcess.md) for the conversion rules, error
+types and caveats.
 
 ## Importing modules
 

@@ -156,3 +156,8 @@ module ScoutPython
   end
 end
 
+
+# The warm-process bridge is loaded after ScoutPythonException is defined, and
+# it is deliberately independent of PyCall: a process that only uses
+# ScoutPython.warm_call / warm_script never initialises embedded python.
+require_relative 'python/warm_process'
