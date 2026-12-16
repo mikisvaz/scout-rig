@@ -159,7 +159,7 @@ module PythonWorkflow
 
   def python_task(task_sym = nil, file: nil, returns: nil, extension: nil, desc: nil, metadata: nil)
     name = task_sym ? task_sym.to_s : nil
-    file ||= name && Open.readpath(python_task_dir[name].find_with_extension('py'))
+    file ||= name && Open.realpath(python_task_dir[name].find_with_extension('py'))
     raise "Python task file not found: #{file}" unless File.exist?(file)
 
     metas = metadata || PythonWorkflow.read_python_metadata(file)
